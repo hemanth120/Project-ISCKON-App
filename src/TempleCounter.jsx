@@ -86,7 +86,7 @@ export default function TempleCounter() {
     <div className="container">
       {/* Header */}
       <div className="header card-bg">
-        <h1 className="title">Krishna Janmashtami Temple</h1>
+        <h1 className="title">ISCKON Krishna Janmashtami Temple</h1>
         <h2 className="subtitle">Visitor Dashboard</h2>
       </div>
 
