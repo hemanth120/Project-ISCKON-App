@@ -4,7 +4,7 @@ import flute from "./krishna.png";
 import peacockFeather from "./pea.png";
 import newLogo from "./peacock.png";
 
-const apiUrl = import.meta.env.VITE_API_URL;
+const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 export default function TempleCounter() {
   const [data, setData] = useState({
@@ -12,13 +12,14 @@ export default function TempleCounter() {
     outCount: 0,
     present: 0,
     totalVisited: 0,
-    lastUpdated: ""
+    lastUpdated: "",
   });
   const [history, setHistory] = useState([]);
+  const [filteredHistory, setFilteredHistory] = useState([]);
+  const [selectedDate, setSelectedDate] = useState("");
 
-
+  // Fetch live count
   const fetchData = async () => {
-   
     try {
       const res = await fetch(`${apiUrl}/api/temple-count`);
       const result = await res.json();
@@ -30,45 +31,58 @@ export default function TempleCounter() {
         outCount: result.outCount,
         present: result.inCount - result.outCount,
         totalVisited: result.totalVisited,
-        lastUpdated: timestamp
+        lastUpdated: timestamp,
       });
-
-      if (now.getMinutes() % 30 === 0 && now.getSeconds() === 0) {
-        const lastEntry = history[history.length - 1];
-        if (!lastEntry || lastEntry.timestamp !== timestamp) {
-          setHistory(hist => [
-            ...hist,
-            {
-              timestamp,
-              inCount: result.inCount,
-              outCount: result.outCount,
-              present: result.inCount - result.outCount,
-              totalVisited: result.totalVisited
-            }
-          ]);
-        }
-      }
     } catch (err) {
-      console.error(err);
+      console.error("Error fetching live count:", err);
+    }
+  };
+
+  // Fetch full history from DB
+  const fetchHistory = async () => {
+    try {
+      const res = await fetch(`${apiUrl}/api/temple-history`);
+      const result = await res.json();
+      setHistory(result);
+      setFilteredHistory(result);
+    } catch (err) {
+      console.error("Error fetching history:", err);
     }
   };
 
   useEffect(() => {
     fetchData();
+    fetchHistory();
     const interval = setInterval(fetchData, 1000);
     return () => clearInterval(interval);
-  }, [history]);
+  }, []);
 
-  // Add falling icons once
+  // Handle date change for filtering
+  const handleDateChange = (e) => {
+    const selected = e.target.value;
+    setSelectedDate(selected);
+
+    if (!selected) {
+      setFilteredHistory(history);
+      return;
+    }
+
+    const filtered = history.filter((entry) =>
+      entry.date.startsWith(selected)
+    );
+    setFilteredHistory(filtered);
+  };
+
+  // Floating icons effect
   useEffect(() => {
-    const container = document.querySelector(".container");
+    const overlay = document.querySelector(".logo-overlay");
     const icons = [
       { src: flute, count: 7 },
       { src: peacockFeather, count: 7 },
-      { src: newLogo, count: 7 }
+      { src: newLogo, count: 7 },
     ];
 
-    icons.forEach(icon => {
+    icons.forEach((icon) => {
       for (let i = 0; i < icon.count; i++) {
         const img = document.createElement("img");
         img.src = icon.src;
@@ -77,13 +91,16 @@ export default function TempleCounter() {
         img.style.width = `${40 + Math.random() * 40}px`;
         img.style.animationDuration = `${15 + Math.random() * 10}s`;
         img.style.animationDelay = `${Math.random() * 15}s`;
-        container.appendChild(img);
+        overlay.appendChild(img);
       }
     });
   }, []);
 
   return (
     <div className="container">
+      {/* Logo Overlay */}
+      <div className="logo-overlay" />
+
       {/* Header */}
       <div className="header card-bg">
         <h1 className="title">ISCKON Krishna Janmashtami Temple</h1>
@@ -114,28 +131,51 @@ export default function TempleCounter() {
         </div>
       </div>
 
-      <div className="update-time card-bg">Last updated: {data.lastUpdated}</div>
+      {/* Update Time */}
+      <div className="update-time card-bg">
+        Last updated: {data.lastUpdated}
+      </div>
 
-      {/* History */}
+      {/* Date Filter */}
+      <div className="filter-section card-bg">
+        <label htmlFor="dateFilter">Filter by Date: </label>
+        <input
+          id="dateFilter"
+          type="date"
+          value={selectedDate}
+          onChange={handleDateChange}
+        />
+      </div>
+
+      {/* History Section */}
       <div className="history-section card-bg">
-        <h3>Visitor History (30 min intervals)</h3>
+        <h3>Visitor History</h3>
         <div className="history-table">
           <div className="table-header">
+            <div>Date</div>
             <div>Time</div>
             <div>In</div>
             <div>Out</div>
             <div>Present</div>
             <div>Total</div>
           </div>
-          {history.slice().reverse().map((entry, idx) => (
-            <div className="table-row" key={idx}>
-              <div>{entry.timestamp}</div>
-              <div>{entry.inCount}</div>
-              <div>{entry.outCount}</div>
-              <div>{entry.present}</div>
-              <div>{entry.totalVisited}</div>
-            </div>
-          ))}
+          {filteredHistory.length > 0 ? (
+            filteredHistory
+              .slice()
+              .reverse()
+              .map((entry, idx) => (
+                <div className="table-row" key={idx}>
+                  <div>{entry.date}</div>
+                  <div>{entry.time}</div>
+                  <div>{entry.inCount}</div>
+                  <div>{entry.outCount}</div>
+                  <div>{entry.present}</div>
+                  <div>{entry.totalVisited}</div>
+                </div>
+              ))
+          ) : (
+            <div className="no-data">No data for this date</div>
+          )}
         </div>
       </div>
 
