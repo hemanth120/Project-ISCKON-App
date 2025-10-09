@@ -212,3 +212,27 @@ body {
   .container { padding: 20px 10px 20px 10px; }
 }
 
+.history-table-wrapper {
+  max-height: 400px; /* adjust as needed */
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+.history-table .table-header {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  background-color: #f0f0f0;
+  font-weight: bold;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 0;
+}
+
+.history-table .table-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}

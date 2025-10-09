@@ -4,7 +4,7 @@ import flute from "./krishna.png";
 import peacockFeather from "./pea.png";
 import newLogo from "./peacock.png";
 
-const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const apiUrl = import.meta.env.VITE_API_URL;
 
 export default function TempleCounter() {
   const [data, setData] = useState({
@@ -150,32 +150,34 @@ export default function TempleCounter() {
       {/* History Section */}
       <div className="history-section card-bg">
         <h3>Visitor History</h3>
-        <div className="history-table">
-          <div className="table-header">
-            <div>Date</div>
-            <div>Time</div>
-            <div>In</div>
-            <div>Out</div>
-            <div>Present</div>
-            <div>Total</div>
+        <div className="history-table-wrapper">
+          <div className="history-table">
+            <div className="table-header">
+              <div>Date</div>
+              <div>Time</div>
+              <div>In</div>
+              <div>Out</div>
+              <div>Present</div>
+              <div>Total</div>
+            </div>
+            {filteredHistory.length > 0 ? (
+              filteredHistory
+                .slice()
+                .reverse()
+                .map((entry, idx) => (
+                  <div className="table-row" key={idx}>
+                    <div>{entry.date}</div>
+                    <div>{entry.time}</div>
+                    <div>{entry.inCount}</div>
+                    <div>{entry.outCount}</div>
+                    <div>{entry.present}</div>
+                    <div>{entry.totalVisited}</div>
+                  </div>
+                ))
+            ) : (
+              <div className="no-data">No data for this date</div>
+            )}
           </div>
-          {filteredHistory.length > 0 ? (
-            filteredHistory
-              .slice()
-              .reverse()
-              .map((entry, idx) => (
-                <div className="table-row" key={idx}>
-                  <div>{entry.date}</div>
-                  <div>{entry.time}</div>
-                  <div>{entry.inCount}</div>
-                  <div>{entry.outCount}</div>
-                  <div>{entry.present}</div>
-                  <div>{entry.totalVisited}</div>
-                </div>
-              ))
-          ) : (
-            <div className="no-data">No data for this date</div>
-          )}
         </div>
       </div>
 
